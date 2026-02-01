@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Informasi Kesehatan COVID-19</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --gray: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--danger);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0;
+            text-align: center;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: #4b5563;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            margin: 2rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.confirmed {
+            border-top: 4px solid var(--warning);
+        }
+
+        .stat-card.recovered {
+            border-top: 4px solid var(--secondary);
+        }
+
+        .stat-card.deaths {
+            border-top: 4px solid var(--danger);
+        }
+
+        .stat-card.vaccinated {
+            border-top: 4px solid var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Features Section */
+        .features-section {
+            margin: 3rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            color: var(--dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        /* Map Section */
+        .map-section {
+            margin: 3rem 0;
+        }
+
+        #covid-map {
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* CSCW & Groupware Features */
+        .collaboration-section {
+            margin: 3rem 0;
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .collaboration-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background-color: var(--light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .chat-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            background-color: #f9fafb;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .chat-message.user {
+            background-color: var(--primary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-message.bot {
+            background-color: #e5e7eb;
+            color: var(--dark);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            padding: 0.8rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+
+        /* Post-Test Upload */
+        .upload-section {
+            margin: 3rem 0;
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            padding: 3rem;
+            text-align: center;
+            margin: 2rem 0;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: #f0f9ff;
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-section a {
+            color: #d1d5db;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #374151;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                padding: 1rem;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* PWA Install Prompt */
+        .pwa-install {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1001;
+        }
+
+        .pwa-install button {
+            background-color: white;
+            color: var(--primary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            margin-left: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-shield-virus"></i>
+                    <span>COVID-19 Health Portal</span>
+                </div>
+                
+                <div class="nav-links">
+                    <a href="#home">Beranda</a>
+                    <a href="#stats">Statistik</a>
+                    <a href="#prevention">Pencegahan</a>
+                    <a href="#collaboration">Kolaborasi</a>
+                    <a href="#post-test">Post-Test</a>
+                    <a href="#resources">Sumber Daya</a>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Informasi Kesehatan COVID-19 Terkini</h1>
+            <p>Portal kolaboratif dengan data real-time, alat komunikasi tim kesehatan, dan akses ubiquitous untuk informasi terkini tentang pandemi COVID-19 di Indonesia dan dunia.</p>
+            <div class="cta-buttons">
+                <a href="#stats" class="btn btn-primary">
+                    <i class="fas fa-chart-line"></i> Lihat Statistik
+                </a>
+                <a href="#post-test" class="btn btn-secondary">
+                    <i class="fas fa-upload"></i> Upload Post-Test
+                </a>
+                <a href="#collaboration" class="btn btn-outline">
+                    <i class="fas fa-users"></i> Forum Kolaborasi
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="stats">
+        <div class="container">
+            <h2 class="section-title">Statistik COVID-19</h2>
+            <div class="stats-grid">
+                <div class="stat-card confirmed">
+                    <i class="fas fa-virus" style="color: var(--warning); font-size: 2rem;"></i>
+                    <div class="stat-value" id="confirmedCases">Loading...</div>
+                    <div class="stat-label">Kasus Terkonfirmasi</div>
+                </div>
+                <div class="stat-card recovered">
+                    <i class="fas fa-heartbeat" style="color: var(--secondary); font-size: 2rem;"></i>
+                    <div class="stat-value" id="recoveredCases">Loading...</div>
+                    <div class="stat-label">Sembuh</div>
+                </div>
+                <div class="stat-card deaths">
+                    <i class="fas fa-cross" style="color: var(--danger); font-size: 2rem;"></i>
+                    <div class="stat-value" id="deathCases">Loading...</div>
+                    <div class="stat-label">Meninggal</div>
+                </div>
+                <div class="stat-card vaccinated">
+                    <i class="fas fa-syringe" style="color: var(--primary); font-size: 2rem;"></i>
+                    <div class="stat-value" id="vaccinatedCases">Loading...</div>
+                    <div class="stat-label">Tervaksinasi</div>
+                </div>
+            </div>
+            
+            <!-- Map Visualization -->
+            <div class="map-section">
+                <h3 class="section-title">Peta Sebaran COVID-19</h3>
+                <div id="covid-map"></div>
+                <p class="text-center" style="color: var(--gray); font-size: 0.9rem;">
+                    <i class="fas fa-info-circle"></i> Peta interaktif menunjukkan persebaran kasus secara real-time (ubiquitous access)
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="prevention">
+        <div class="container">
+            <h2 class="section-title">Fitur Utama Portal Kesehatan</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h3>Groupware</h3>
+                    <p>Kolaborasi tim kesehatan dalam mengelola data, konten, dan informasi Covid-19 secara bersama-sama.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-laptop-medical"></i>
+                    </div>
+                    <h3>CSCW (Computer-Supported Cooperative Work)</h3>
+                    <p>Dukungan sistem untuk kerjasama tim kesehatan jarak jauh melalui alat konsultasi dan koordinasi.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Ubiquitous Computing</h3>
+                    <p>Akses informasi kapan saja dan di mana saja melalui berbagai perangkat dengan notifikasi real-time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CSCW & Groupware Collaboration Features -->
+    <section class="collaboration-section" id="collaboration">
+        <div class="container">
+            <h2 class="section-title">Kolaborasi Tim Kesehatan (CSCW & Groupware)</h2>
+            
+            <div class="collaboration-tabs">
+                <button class="tab-btn active" data-tab="chat">Chat Konsultasi</button>
+                <button class="tab-btn" data-tab="forum">Forum Diskusi</button>
+                <button class="tab-btn" data-tab="video">Konsultasi Video</button>
+                <button class="tab-btn" data-tab="documents">Dokumen Bersama</button>
+            </div>
+            
+            <div class="tab-content active" id="chat-tab">
+                <h3>Konsultasi dengan Tim Kesehatan</h3>
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-message bot">
+                        <strong>Dr. Ananda (Dokter Umum):</strong> Halo! Selamat datang di layanan konsultasi COVID-19. Ada yang bisa saya bantu?
+                    </div>
+                    <div class="chat-message user">
+                        <strong>Anda:</strong> Saya mengalami demam dan batuk kering, apa yang harus saya lakukan?
+                    </div>
+                    <div class="chat-message bot">
+                        <strong>Dr. Ananda:</strong> Segera lakukan tes antigen/PCR. Isolasi mandiri di rumah, minum banyak air, dan pantau gejala. Jika sesak napas, segera ke rumah sakit.
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Ketik pertanyaan Anda...">
+                    <button class="btn btn-primary" id="sendChatBtn">
+                        <i class="fas fa-paper-plane"></i> Kirim
+                    </button>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="forum-tab">
+                <h3>Forum Diskusi Kesehatan</h3>
+                <div style="background-color: #f9fafb; padding: 1.5rem; border-radius: 8px;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--primary);">Topik: Efektivitas Vaksin Booster</h4>
+                        <p><strong>Dr. Sari:</strong> Berdasarkan penelitian terbaru, efektivitas vaksin booster terhadap varian Omicron mencapai 75%...</p>
+                        <p style="font-size: 0.9rem; color: var(--gray);">12 komentar • 2 jam yang lalu</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary);">Topik: Penanganan Long COVID</h4>
+                        <p><strong>Perawat Dian:</strong> Rehabilitasi paru-paru penting untuk pasien long COVID. Latihan pernapasan diafragma sangat disarankan...</p>
+                        <p style="font-size: 0.9rem; color: var(--gray);">8 komentar • 5 jam yang lalu</p>
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="margin-top: 1rem;">
+                    <i class="fas fa-plus"></i> Buat Topik Baru
+                </button>
+            </div>
+            
+            <div class="tab-content" id="video-tab">
+                <h3>Konsultasi Video dengan Spesialis</h3>
+                <div style="background-color: #000; border-radius: 8px; height: 300px; display: flex; align-items: center; justify-content: center; color: white; margin-bottom: 1rem;">
+                    <div style="text-align: center;">
+                        <i class="fas fa-video" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>Integrasi WebRTC untuk konsultasi video real-time</p>
+                        <p style="font-size: 0.9rem;">(Simulasi - akan terhubung ke platform video conference pada implementasi nyata)</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary">
+                    <i class="fas fa-video"></i> Mulai Konsultasi Video
+                </button>
+            </div>
+            
+            <div class="tab-content" id="documents-tab">
+                <h3>Dokumen Pedoman Bersama (Co-Editing)</h3>
+                <div style="background-color: #f9fafb; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <p><i class="fas fa-file-medical" style="color: var(--primary);"></i> <strong>Pedoman Isolasi Mandiri COVID-19</strong> - Sedang diedit oleh 3 orang</p>
+                    <p><i class="fas fa-file-prescription" style="color: var(--secondary);"></i> <strong>Protokol Klinis Pasien COVID-19</strong> - Versi 2.1</p>
+                    <p><i class="fas fa-file-alt" style="color: var(--warning);"></i> <strong>Daftar Obat Esensial COVID-19</strong> - Revisi terbaru</p>
+                </div>
+                <button class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Edit Dokumen Bersama
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Post-Test Upload Section -->
+    <section class="upload-section" id="post-test">
+        <div class="container">
+            <h2 class="section-title">Upload Hasil Post-Test COVID-19</h2>
+            <p style="text-align: center; margin-bottom: 2rem;">Upload hasil test COVID-19 Anda untuk analisis lebih lanjut oleh tim kesehatan kami.</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Seret dan Lepas File Hasil Test di Sini</h3>
+                <p>Atau klik untuk memilih file (PDF, JPG, PNG maks. 10MB)</p>
+                <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--gray);">
+                    <i class="fas fa-shield-alt"></i> File Anda akan diproses dengan enkripsi end-to-end untuk keamanan data
+                </p>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn btn-primary" id="uploadBtn" disabled>
+                    <i class="fas fa-upload"></i> Upload Hasil Test
+                </button>
+                <p id="uploadStatus" style="margin-top: 1rem;"></p>
+                
+                <!-- Ubiquitous Feature: PWA Installation -->
+                <div style="margin-top: 2rem; padding: 1rem; background-color: #f0f9ff; border-radius: 8px;">
+                    <h4><i class="fas fa-mobile-alt"></i> Akses Ubiquitous</h4>
+                    <p>Instal aplikasi ini di perangkat Anda untuk akses informasi kesehatan kapan saja, bahkan offline.</p>
+                    <button class="btn btn-secondary" id="installPWA">
+                        <i class="fas fa-download"></i> Instal Aplikasi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="resources">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>COVID-19 Health Portal</h3>
+                    <p>Platform informasi kesehatan kolaboratif dengan integrasi Groupware, CSCW, dan Ubiquitous Computing untuk penanganan pandemi COVID-19.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Link Cepat</h3>
+                    <a href="#home">Beranda</a>
+                    <a href="#stats">Statistik</a>
+                    <a href="#prevention">Pencegahan</a>
+                    <a href="#collaboration">Kolaborasi</a>
+                    <a href="#post-test">Post-Test</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Sumber Daya</h3>
+                    <a href="https://covid19.go.id/" target="_blank">Satgas COVID-19</a>
+                    <a href="https://www.who.int/emergencies/diseases/novel-coronavirus-2019" target="_blank">WHO COVID-19</a>
+                    <a href="https://www.kemkes.go.id/" target="_blank">Kementerian Kesehatan</a>
+                    <a href="#privacy">Kebijakan Privasi</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Kontak</h3>
+                    <p><i class="fas fa-phone"></i> 119 ext 9 (Hotline COVID-19)</p>
+                    <p><i class="fas fa-envelope"></i> info@covid19health.id</p>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <a href="#" style="font-size: 1.2rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="font-size: 1.2rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="font-size: 1.2rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="font-size: 1.2rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 COVID-19 Health Portal. Hak Cipta Dilindungi. Data diperbarui secara real-time.
+            </div>
+        </div>
+    </footer>
+
+    <!-- PWA Install Prompt -->
+    <div class="pwa-install" id="pwaInstallPrompt">
+        <span>Instal aplikasi COVID-19 Health Portal untuk akses lebih cepat!</span>
+        <button id="installPWAButton">Instal</button>
+        <button id="dismissPWAButton" style="background-color: transparent; color: white;">Nanti</button>
+    </div>
+
+    <!-- Leaflet JS for Map -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        // Tab Switching for Collaboration Section
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all tabs
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                btn.classList.add('active');
+                const tabId = btn.getAttribute('data-tab') + '-tab';
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Chat Functionality
+        document.getElementById('sendChatBtn').addEventListener('click', sendChatMessage);
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatContainer = document.getElementById('chatContainer');
+                
+                // Add user message
+                const userMsg = document.createElement('div');
+                userMsg.className = 'chat-message user';
+                userMsg.innerHTML = `<strong>Anda:</strong> ${message}`;
+                chatContainer.appendChild(userMsg);
+                
+                // Clear input
+                input.value = '';
+                
+                // Simulate bot response after delay
+                setTimeout(() => {
+                    const botResponses = [
+                        "Terima kasih atas informasinya. Apakah Anda sudah melakukan tes COVID-19?",
+                        "Jika gejala berlanjut lebih dari 3 hari, disarankan untuk berkonsultasi dengan dokter langsung.",
+                        "Tim kesehatan kami akan meninjau keluhan Anda. Mohon pantau gejala dan tetap isolasi mandiri.",
+                        "Berdasarkan protokol kesehatan, silakan hubungi puskesmas terdekat untuk pemeriksaan lebih lanjut."
+                    ];
+                    
+                    const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
+                    
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'chat-message bot';
+                    botMsg.innerHTML = `<strong>Dr. Ananda (Dokter Umum):</strong> ${randomResponse}`;
+                    chatContainer.appendChild(botMsg);
+                    
+                    // Scroll to bottom of chat
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+                
+                // Scroll to bottom of chat
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // File Upload Functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+        let selectedFile = null;
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--primary)';
+            uploadArea.style.backgroundColor = '#f0f9ff';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#d1d5db';
+            uploadArea.style.backgroundColor = 'transparent';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#d1d5db';
+            uploadArea.style.backgroundColor = 'transparent';
+            
+            if (e.dataTransfer.files.length) {
+                handleFileSelection(e.dataTransfer.files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelection(file) {
+            // Check file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                uploadStatus.innerHTML = '<span style="color: var(--danger);">File terlalu besar (maks. 10MB)</span>';
+                uploadBtn.disabled = true;
+                return;
+            }
+            
+            // Check file type
+            const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+            if (!validTypes.includes(file.type)) {
+                uploadStatus.innerHTML = '<span style="color: var(--danger);">Format file tidak didukung (hanya PDF, JPG, PNG)</span>';
+                uploadBtn.disabled = true;
+                return;
+            }
+            
+            selectedFile = file;
+            uploadBtn.disabled = false;
+            uploadStatus.innerHTML = `<span style="color: var(--secondary);">File siap diupload: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</span>`;
+        }
+        
+        uploadBtn.addEventListener('click', () => {
+            if (!selectedFile) return;
+            
+            // Simulate upload process
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengupload...';
+            uploadBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                uploadBtn.innerHTML = '<i class="fas fa-check"></i> Upload Berhasil!';
+                uploadStatus.innerHTML = '<span style="color: var(--secondary);">File hasil test berhasil diupload. Tim kesehatan akan meninjau hasilnya dalam 1x24 jam.</span>';
+                
+                // Simulate CSCW feature: Notify healthcare team
+                simulateTeamNotification();
+                
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Hasil Test';
+                    uploadBtn.disabled = false;
+                    fileInput.value = '';
+                    selectedFile = null;
+                    uploadStatus.innerHTML = '';
+                }, 3000);
+            }, 2000);
+        });
+        
+        function simulateTeamNotification() {
+            console.log("CSCW Feature: Notifying healthcare team about new test result upload");
+            // In real implementation, this would trigger notifications to healthcare team members
+        }
+
+        // Initialize COVID-19 Map
+        function initMap() {
+            const map = L.map('covid-map').setView([-2.5489, 118.0149], 5); // Center on Indonesia
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Simulate COVID-19 data points (in real implementation, use real API data)
+            const covidData = [
+                { lat: -6.2088, lng: 106.8456, cases: 1500, name: "Jakarta" },
+                { lat: -7.7956, lng: 110.3695, cases: 800, name: "Yogyakarta" },
+                { lat: -6.9175, lng: 107.6191, cases: 1200, name: "Bandung" },
+                { lat: -0.7893, lng: 113.9213, cases: 600, name: "Kalimantan" },
+                { lat: -5.1477, lng: 119.4327, cases: 400, name: "Sulawesi" }
+            ];
+            
+            covidData.forEach(location => {
+                const color = location.cases > 1000 ? 'red' : 
+                             location.cases > 500 ? 'orange' : 'yellow';
+                
+                L.circleMarker([location.lat, location.lng], {
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.5,
+                    radius: Math.sqrt(location.cases) / 5
+                }).addTo(map)
+                .bindPopup(`<b>${location.name}</b><br>Kasus: ${location.cases}`);
+            });
+            
+            // Ubiquitous computing feature: Get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+                    
+                    L.marker([userLat, userLng], {
+                        icon: L.divIcon({
+                            className: 'user-location-marker',
+                            html: '<i class="fas fa-user" style="color: blue; font-size: 20px;"></i>',
+                            iconSize: [20, 20]
+                        })
+                    }).addTo(map)
+                    .bindPopup('Lokasi Anda').openPopup();
+                    
+                    // Center map on user location
+                    map.setView([userLat, userLng], 8);
+                });
+            }
+        }
+
+        // Initialize stats with mock data (in real implementation, use API)
+        function initStats() {
+            // Simulate API call to get COVID-19 data
+            setTimeout(() => {
+                document.getElementById('confirmedCases').textContent = '6.450.123';
+                document.getElementById('recoveredCases').textContent = '6.280.456';
+                document.getElementById('deathCases').textContent = '158.342';
+                document.getElementById('vaccinatedCases').textContent = '203.456.789';
+            }, 500);
+        }
+
+        // PWA Installation Prompt
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install prompt after 5 seconds
+            setTimeout(() => {
+                document.getElementById('pwaInstallPrompt').style.display = 'block';
+            }, 5000);
+        });
+        
+        document.getElementById('installPWA').addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted PWA installation');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        });
+        
+        document.getElementById('installPWAButton').addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                document.getElementById('pwaInstallPrompt').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('dismissPWAButton').addEventListener('click', () => {
+            document.getElementById('pwaInstallPrompt').style.display = 'none';
+        });
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+            initStats();
+            
+            // Register service worker for PWA (in real implementation)
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(error => {
+                    console.log('Service Worker registration failed:', error);
+                });
+            }
+            
+            // Ubiquitous feature: Enable offline capabilities message
+            console.log("Ubiquitous Computing: Website dapat berfungsi offline dengan PWA");
+            
+            // CSCW feature: Simulate real-time updates
+            setInterval(() => {
+                // Simulate real-time data updates (in real implementation, use WebSockets)
+                const confirmed = document.getElementById('confirmedCases');
+                if (confirmed.textContent !== 'Loading...') {
+                    const current = parseInt(confirmed.textContent.replace(/\./g, ''));
+                    const newCases = current + Math.floor(Math.random() * 100);
+                    confirmed.textContent = newCases.toLocaleString('id-ID');
+                }
+            }, 30000); // Update every 30 seconds
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    document.querySelector('.nav-links').classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
